@@ -8,23 +8,64 @@
 <button id="menu" aria-label="Open menu" onclick="document.getElementById('nl').classList.toggle('open')">Menu</button>
 <ul id="nl"><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="resume.html">Resume</a></li><li><a href="goals.html">Career Goals</a></li><li><a href="projects.html" class=on>Projects</a></li><li><a href="contact.html">Contact</a></li></ul></nav></header>
 <main>
-<p class="kicker">Discovery Project Feature</p><h1>On-Device Gesture Recognition with an ESP32-S3</h1>
-<p class="note"><b>Status: in progress.</b> Final results, photos, and a demo video will be added before the Discovery Project Showcase.</p>
-<figure><img src="discovery.svg" alt="Block diagram: MPU-6050 sensor over I2C into an ESP32-S3 running sampling, feature, and TinyML tasks, served to a Wi-Fi web page"><figcaption>System block diagram.</figcaption></figure>
+<p class="kicker">Discovery Project Feature</p><h1>Knock AI: A Neural Network That Learns Your Secret Knock</h1>
+<span class="tag">ESP32</span><span class="tag">TinyML</span><span class="tag">I2C</span><span class="tag">Wi-Fi</span><span class="tag">Embedded C++</span>
+
+<!-- ADD YOUR PHOTO HERE (put the file in this repo, e.g. knock-ai.jpg):
+<figure><img src="knock-ai.jpg" alt="ESP32 breadboard with four buttons, a switch, a speaker, and a 16x2 LCD"><figcaption>The finished build.</figcaption></figure>
+-->
+
 <div class="prose">
-<h2>The Problem</h2>
-<p>Most AI today runs in the cloud. Your device collects data, sends it to a server, and waits for an answer. That works for a chatbot, but it breaks down for anything that has to react instantly, run on a battery, or work without internet. A wearable that recognizes a gesture shouldn't need a data center. I got interested in this after researching Qualcomm's FastConnect 7900, which runs a small AI model directly on a Wi-Fi chip to make decisions in microseconds. I wanted to find out what it actually takes to fit a useful model onto a microcontroller with a few hundred kilobytes of memory.</p>
-<h2>The Process</h2>
-<p>The system has three parts. An MPU-6050 motion sensor measures acceleration and rotation. It talks to an ESP32-S3 microcontroller over I2C, a two-wire bus I'd already debugged on flight hardware at the Small Satellite Research Lab. On the ESP32-S3, FreeRTOS runs separate tasks: one samples the sensor at a fixed rate, one slices the readings into short windows and computes features, and one runs a small neural network trained to tell gestures apart. A queue passes data between tasks so a slow step never makes the sampler miss readings.</p>
-<p>The model is trained on a laptop from gesture recordings I collect myself, then shrunk and converted so it fits in the chip's memory. That step is the heart of TinyML: trading a little accuracy for a model small and fast enough to run on the device. Finally, the ESP32-S3 hosts a simple web page over Wi-Fi that shows the detected gesture live, so anyone on the same network can watch it work.</p>
-<h2>The Outcome</h2>
-<p>The goal is a board that recognizes a small set of gestures in real time with no cloud connection. I'll measure accuracy on held-out recordings and the time from motion to prediction. Results and photos of the hardware will be posted here before the Showcase.</p>
-<h2>What I'm Learning</h2>
-<p>This project ties together the parts of ECE I care about most: embedded C, real-time scheduling, sensor buses, and machine learning under tight resource limits. It's a small version of the edge AI problem I want to work on in my career.</p>
-<h2>Who It Helps</h2>
-<p>Gesture control matters most when a touchscreen or keyboard isn't practical: people with limited hand mobility, workers wearing gloves, or anyone controlling a device hands-free. Running the model on the chip keeps motion data private, works without internet, and responds fast enough to feel natural.</p>
-<h2>Next Steps</h2>
-<p>After the core demo works, I want to measure power draw, test how accuracy changes as the model gets smaller, and try adding new gestures without retraining from scratch.</p>
+<h2>The Starting Idea</h2>
+<p>My original pitch was gesture recognition on a microcontroller. A motion sensor would feed an ESP32, and a small neural network running on the chip would figure out which gesture you made. No cloud, no laptop. I wanted to see what it actually takes to run AI on a device with a few hundred kilobytes of memory.</p>
+<p>The reviewer approved it but warned I might be biting off more than I could chew. They told me to find a stopping point where I'd still learn a real ECE skill.</p>
+</div>
+
+<figure><img src="discovery.svg" alt="Block diagram of the original plan: MPU-6050 sensor over I2C into an ESP32-S3 running sampling, feature, and TinyML tasks, served to a Wi-Fi web page"><figcaption>The original plan, from my pitch.</figcaption></figure>
+
+<div class="prose">
+<h2>Progress Through the Semester</h2>
+<div class="timeline">
+<div><b>Pitched gesture recognition</b><span>Sep 29 · ESP32-S3, MPU-6050 motion sensor, TinyML. Approved with a warning about scope.</span></div>
+<div><b>Designed the system</b><span>Early Oct · Read up on running AI on tiny chips and drew the block diagram above.</span></div>
+<div><b>First programs on the ESP32</b><span>Late Oct · Got the toolchain working. Read buttons, drove the speaker, learned how the pins work.</span></div>
+<div><b>Posted the plan here</b><span>Nov 10 · Still no motion sensor, and the deadline was getting close.</span></div>
+<div><b>Pivoted</b><span>Nov 30 · Kept the AI, swapped the sensor for buttons. Hand motion became knock rhythm.</span></div>
+<div><b>Built Knock AI</b><span>Dec 1 · Tap capture, rhythm features, on-chip training, LCD, and the phone page, all working.</span></div>
+</div>
+
+<h2>What I Built</h2>
+<p>I kept the core idea, a neural network that trains and runs on the chip, and swapped the sensor for something I had: buttons. Instead of reading hand motion, the board reads the rhythm of your taps. The result is a secret-knock lock built from an ESP32, four buttons, a switch, a speaker, a 16x2 LCD, and my phone.</p>
+<p>The switch picks the mode. In train mode, you tap a rhythm on button 1, 2, or 3 to teach the board that pattern. Button 1 is the secret knock. The others are "friend" and "delivery." After about five examples each, pressing button 4 trains the network right there on the chip. It takes about a second.</p>
+<p>In run mode, you knock on any button. The board guesses which rhythm it was and how sure it is. The secret knock plays an unlock tune. Anything else gets denied. The LCD shows the result and the confidence. The ESP32 also makes its own Wi-Fi network, and when my phone joins, a page pops up showing the model's live guesses and a picture of the rhythm it just heard.</p>
+
+<h2>How It Works</h2>
+<p><strong>Reading taps.</strong> The buttons use the chip's internal pull-up resistors. Buttons bounce when pressed, so I wrote a debouncer that ignores changes shorter than 15 ms.</p>
+<p><strong>Turning a rhythm into numbers.</strong> A neural network needs a fixed-size input, but every knock has a different number of taps and a different speed. I stretch every rhythm to the same length, then turn it into 16 numbers that show where the taps land. The same knock tapped fast or slow looks the same to the model.</p>
+<p><strong>The network.</strong> It has 17 inputs, 12 hidden neurons, and 3 outputs. I wrote the training math myself in C++: a forward pass, the error, and gradient descent to adjust the weights. One prediction takes well under a millisecond.</p>
+<p><strong>The screen and the phone.</strong> I wrote the LCD driver from the datasheet instead of using a library. It talks over I2C, two wires that carry every character four bits at a time. The phone page is served by a tiny web server running on the ESP32 itself.</p>
+
+<h2>What Worked</h2>
+<ul>
+<li>The network trains on the chip in about a second. No laptop, no cloud.</li>
+<li>It recognizes the same knock whether I tap it fast or slow.</li>
+<li>The phone page pops up on its own as soon as the phone joins the Wi-Fi.</li>
+</ul>
+
+<h2>What Didn't, and the Fix</h2>
+<ul>
+<li><strong>Never got the motion sensor.</strong> Changed the input, kept the AI.</li>
+<li><strong>One press counted as two taps.</strong> Every rhythm came out wrong. A 15 ms debouncer fixed it.</li>
+<li><strong>The LCD lit up but showed nothing.</strong> The contrast screw on the back was turned all the way down.</li>
+<li><strong>The model mixed up knocks with the same number of taps.</strong> Adding small random noise to the training examples made it generalize better.</li>
+<li><strong>My phone said "no internet" and closed the page.</strong> Sending every web address back to the board made the page stay up.</li>
+</ul>
+
+<h2>ECE Skills Gained</h2>
+<p>Digital inputs and debouncing, the I2C bus, writing a hardware driver from a datasheet, generating sound with PWM, running Wi-Fi and a web server on a microcontroller, feature extraction, and training a neural network under tight memory limits.</p>
+
+<h2>Final Thoughts</h2>
+<p>This made me more interested in systems and architecture. AI on a chip isn't magic. It's matrix math that has to fit in memory and finish on time. Next I want to get the motion sensor and finish my original gesture idea, now that the whole training pipeline already works.</p>
 </div>
 </main>
 <footer><span class="mono">// built by hand · hosted on GitHub Pages</span><br>© 2026 Akarsh Kudrimoti · Georgia Tech Computer Engineering · <a href="https://github.com/akarshkudrimoti">GitHub</a> · <a href="https://www.linkedin.com/in/akudrimoti">LinkedIn</a></footer>
