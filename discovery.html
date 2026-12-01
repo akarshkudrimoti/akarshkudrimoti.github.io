@@ -1,71 +1,144 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Discovery Project | Akarsh Kudrimoti</title>
-<meta name="description" content="Akarsh Kudrimoti, Computer Engineering student at Georgia Tech. Systems, edge AI, and embedded software.">
+<meta name="description" content="Knock AI: a neural network that learns your secret knock, trained and running on an ESP32-C6. ECE 1100 Discovery Project by Akarsh Kudrimoti.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="style.css">
+<style>
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.split img{border:1px solid var(--line);border-radius:10px}
+.vid{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:28px;align-items:center;margin:28px 0}
+.vid video{width:100%;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#000}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{display:block;font-size:26px;color:var(--g);line-height:1.2}
+.stat span{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted)}
+.bug{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--g);border-radius:8px;padding:12px 16px;margin:12px 0}
+.bug b{color:var(--ink)} .bug p{margin:4px 0 0}
+.bug.big{border-left-color:#ff6b6b}
+table.ctl{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+table.ctl td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+table.ctl td:first-child{font-family:"JetBrains Mono",monospace;color:var(--g2);white-space:nowrap}
+@media(max-width:760px){.split,.vid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style></head><body>
 <header><nav class="nav"><a class="brand" href="index.html"><span>~/</span>akarsh<i>_</i></a>
 <button id="menu" aria-label="Open menu" onclick="document.getElementById('nl').classList.toggle('open')">Menu</button>
 <ul id="nl"><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="resume.html">Resume</a></li><li><a href="goals.html">Career Goals</a></li><li><a href="projects.html" class=on>Projects</a></li><li><a href="contact.html">Contact</a></li></ul></nav></header>
 <main>
-<p class="kicker">Discovery Project Feature</p><h1>Knock AI: A Neural Network That Learns Your Secret Knock</h1>
-<span class="tag">ESP32</span><span class="tag">TinyML</span><span class="tag">I2C</span><span class="tag">Wi-Fi</span><span class="tag">Embedded C++</span>
+<p class="kicker">ECE 1100 · Discovery Project Feature</p>
+<h1>Knock AI: A Neural Network That Learns Your Secret Knock</h1>
+<span class="tag">ESP32-C6</span><span class="tag">Neural net from scratch</span><span class="tag">UART</span><span class="tag">PWM audio</span><span class="tag">Wi-Fi</span><span class="tag">C++</span>
 
-<!-- ADD YOUR PHOTO HERE (put the file in this repo, e.g. knock-ai.jpg):
-<figure><img src="knock-ai.jpg" alt="ESP32 breadboard with four buttons, a switch, a speaker, and a 16x2 LCD"><figcaption>The finished build.</figcaption></figure>
--->
-
+<div class="vid">
+<video controls playsinline preload="metadata" poster="knock-ai-poster.jpg"><source src="knock-ai-demo.mp4" type="video/mp4"></video>
 <div class="prose">
-<h2>The Starting Idea</h2>
-<p>My original pitch was gesture recognition on a microcontroller. A motion sensor would feed an ESP32, and a small neural network running on the chip would figure out which gesture you made. No cloud, no laptop. I wanted to see what it actually takes to run AI on a device with a few hundred kilobytes of memory.</p>
-<p>The reviewer approved it but warned I might be biting off more than I could chew. They told me to find a stopping point where I'd still learn a real ECE skill.</p>
+<p><b>In one sentence:</b> you tap a rhythm on the buttons, a small neural network running on the chip learns it, and from then on only your knock unlocks it.</p>
+<p>No cloud. No laptop. The training happens on the microcontroller itself, in about four seconds.</p>
+<p class="mono" style="font-size:13px;color:var(--muted)">Demo video, filmed by me: teach → train → secret knock unlocks → wrong knock denied → friend recognized → random taps denied.</p>
+</div>
 </div>
 
-<figure><img src="discovery.svg" alt="Block diagram of the original plan: MPU-6050 sensor over I2C into an ESP32-S3 running sampling, feature, and TinyML tasks, served to a Wi-Fi web page"><figcaption>The original plan, from my pitch.</figcaption></figure>
+<div class="stats">
+<div class="stat"><b>~4 s</b><span>to train on the chip</span></div>
+<div class="stat"><b>~280 µs</b><span>per prediction</span></div>
+<div class="stat"><b>8/8</b><span>random knocks denied</span></div>
+<div class="stat"><b>0</b><span>cloud or laptop needed</span></div>
+</div>
 
 <div class="prose">
-<h2>Progress Through the Semester</h2>
+
+<h2>1. The Starting Idea</h2>
+<p>Most AI runs in the cloud. Your device sends data to a server and waits. That doesn't work for something that has to react instantly or work without internet. I got hooked on this after reading about Qualcomm's FastConnect 7900, which runs a small AI model right on a Wi-Fi chip.</p>
+<p>So my pitch was <b>gesture recognition on a microcontroller</b>: an MPU-6050 motion sensor feeding an ESP32-S3, with a tiny neural network on the chip deciding which gesture you made.</p>
+<p>The grader approved it but warned that I might have bitten off more than I could chew. That turned out to be right.</p>
+</div>
+
+<figure><img src="discovery.svg" alt="Block diagram of the original plan: MPU-6050 sensor over I2C into an ESP32-S3 running sampling, feature, and TinyML tasks, served to a Wi-Fi web page"><figcaption>The original plan from my pitch. I never got the motion sensor.</figcaption></figure>
+
+<div class="prose">
+<h2>2. Progress Through the Semester</h2>
 <div class="timeline">
-<div><b>Pitched gesture recognition</b><span>Sep 29 · ESP32-S3, MPU-6050 motion sensor, TinyML. Approved with a warning about scope.</span></div>
-<div><b>Designed the system</b><span>Early Oct · Read up on running AI on tiny chips and drew the block diagram above.</span></div>
-<div><b>First programs on the ESP32</b><span>Late Oct · Got the toolchain working. Read buttons, drove the speaker, learned how the pins work.</span></div>
-<div><b>Posted the plan here</b><span>Nov 10 · Still no motion sensor, and the deadline was getting close.</span></div>
-<div><b>Pivoted</b><span>Nov 30 · Kept the AI, swapped the sensor for buttons. Hand motion became knock rhythm.</span></div>
-<div><b>Built Knock AI</b><span>Dec 1 · Tap capture, rhythm features, on-chip training, LCD, and the phone page, all working.</span></div>
+<div><b>Picked the idea</b><span>Sep 22 · Read about AI running on Wi-Fi chips. Wanted to try it myself.</span></div>
+<div><b>Submitted the pitch</b><span>Sep 29 · ESP32-S3 + MPU-6050 motion sensor + TinyML gestures.</span></div>
+<div><b>Pitch approved, with a warning</b><span>Oct 6 · "Find a point where you still learn a real ECE skill."</span></div>
+<div><b>Designed the system</b><span>Oct 14 · Drew the block diagram. Found out TensorFlow Lite Micro can only run models trained elsewhere. It can't learn on the chip.</span></div>
+<div><b>Delay: midterms and interviews</b><span>Oct 20 to Nov 2 · ECE 2035 and probability exams, plus internship interviews. The project sat still.</span></div>
+<div><b>Learned the hardware in ECE 2035</b><span>Oct 28 · Got buttons, a joystick, a speaker, and the uLCD screen working for HW3. Same kit I ended up using here.</span></div>
+<div><b>Still no motion sensor</b><span>Nov 6 · Ordering one would cost a week I didn't have.</span></div>
+<div><b>Posted the plan on this site</b><span>Nov 10</span></div>
+<div><b>The pivot</b><span>Nov 18 · Keep the neural net, swap the sensor for button taps. Hand motion becomes knock rhythm.</span></div>
+<div><b>Wrote the neural net from scratch</b><span>Nov 21 · Feature extraction, forward pass, backpropagation in C++. Self-test on fake knocks: 100%.</span></div>
+<div><b>Wrong chip</b><span>Nov 25 · The board was an ESP32-C6, not an S3. Spent Thanksgiving week rebuilding the toolchain.</span></div>
+<div><b>Screen and speed fixes</b><span>Nov 27–28 · Rewrote the display driver. Cut training from 14 s to about 4 s.</span></div>
+<div><b>Random taps unlocked it</b><span>Nov 29 · Added a match check. Now junk knocks get denied.</span></div>
+<div><b>Phone dashboard and demo mode</b><span>Nov 30</span></div>
+<div><b>Filmed the demo</b><span>Dec 1</span></div>
 </div>
 
-<h2>What I Built</h2>
-<p>I kept the core idea, a neural network that trains and runs on the chip, and swapped the sensor for something I had: buttons. Instead of reading hand motion, the board reads the rhythm of your taps. The result is a secret-knock lock built from an ESP32, four buttons, a switch, a speaker, a 16x2 LCD, and my phone.</p>
-<p>The switch picks the mode. In train mode, you tap a rhythm on button 1, 2, or 3 to teach the board that pattern. Button 1 is the secret knock. The others are "friend" and "delivery." After about five examples each, pressing button 4 trains the network right there on the chip. It takes about a second.</p>
-<p>In run mode, you knock on any button. The board guesses which rhythm it was and how sure it is. The secret knock plays an unlock tune. Anything else gets denied. The LCD shows the result and the confidence. The ESP32 also makes its own Wi-Fi network, and when my phone joins, a page pops up showing the model's live guesses and a picture of the rhythm it just heard.</p>
+<h2>3. What I Built</h2>
+<p>I kept the core idea, a neural network that <b>trains and runs on the chip</b>, and changed the input. Instead of hand motion, the board reads the rhythm of your taps. The result is a secret-knock lock.</p>
+<p><b>Why use AI for a knock?</b> Nobody knocks the same way twice. A hard-coded timing rule either locks you out or lets everyone in. The model learns your knock, and how much you vary, from about five examples.</p>
+</div>
 
-<h2>How It Works</h2>
-<p><strong>Reading taps.</strong> The buttons use the chip's internal pull-up resistors. Buttons bounce when pressed, so I wrote a debouncer that ignores changes shorter than 15 ms.</p>
-<p><strong>Turning a rhythm into numbers.</strong> A neural network needs a fixed-size input, but every knock has a different number of taps and a different speed. I stretch every rhythm to the same length, then turn it into 16 numbers that show where the taps land. The same knock tapped fast or slow looks the same to the model.</p>
-<p><strong>The network.</strong> It has 17 inputs, 12 hidden neurons, and 3 outputs. I wrote the training math myself in C++: a forward pass, the error, and gradient descent to adjust the weights. One prediction takes well under a millisecond.</p>
-<p><strong>The screen and the phone.</strong> I wrote the LCD driver from the datasheet instead of using a library. It talks over I2C, two wires that carry every character four bits at a time. The phone page is served by a tiny web server running on the ESP32 itself.</p>
+<div class="split">
+<img src="knock-ai-board.jpg" alt="Breadboard with the ESP32-C6, buttons, joystick, speaker, and wiring">
+<img src="knock-ai-tap.jpg" alt="Tapping a rhythm on the breadboard buttons">
+</div>
+<figure style="margin-top:12px"><figcaption>My build: ESP32-C6, four buttons, a joystick, a speaker, and a 128×128 screen.</figcaption></figure>
 
-<h2>What Worked</h2>
+<figure><img src="knock-hardware.svg" alt="Hardware diagram: buttons and joystick into the ESP32-C6; UART to the uLCD screen, PWM through a transistor to the speaker, Wi-Fi to the phone"><figcaption>What's wired to what.</figcaption></figure>
+
+<div class="prose">
+<p><b>How you use it:</b></p>
+<table class="ctl">
+<tr><td>Train mode</td><td>Tap a rhythm on button 1, 2, or 3 to teach SECRET, FRIEND, or DELIVERY. Five examples each is enough. Button 4 trains the network.</td></tr>
+<tr><td>Run mode</td><td>Knock on any button. The screen shows what it thinks and how sure it is.</td></tr>
+<tr><td>Joystick</td><td>Switch modes, undo the last example, start a hands-free demo.</td></tr>
+<tr><td>Speaker</td><td>Clicks on every tap. A jingle for unlock, a ding-dong for a friend, a buzz for denied.</td></tr>
+<tr><td>Phone</td><td>Join the board's Wi-Fi and a live dashboard pops up. No app.</td></tr>
+</table>
+</div>
+
+<figure><img src="knock-ai-results.jpg" alt="Four screen photos: trained in 3.6 s with 100% accuracy, secret knock unlocked, wrong rhythm denied, friend recognized"><figcaption>Real results from my board. Trained in 3.6 s. Secret knock: 100% sure, 279 µs. Wrong rhythm: denied.</figcaption></figure>
+
+<div class="prose">
+<h2>4. How It Works</h2>
+</div>
+<figure><img src="knock-pipeline.svg" alt="Pipeline: capture taps, turn into 17 features, neural net 17 to 12 to 3, softmax confidence at least 70 percent, match check, then verdict"><figcaption>Every knock goes through five steps, all on the chip.</figcaption></figure>
+<div class="prose">
+<p><b>Rhythm to numbers.</b> A neural network needs the same size input every time. Every knock has a different number of taps and a different speed. So I stretch each knock to the same length and turn it into 16 bars that show where the taps land, plus the tap count. Fast or slow, the same knock looks the same.</p>
+<p><b>The network.</b> 17 inputs, 12 hidden neurons, 3 outputs. I wrote the math myself: the forward pass, the error, and backpropagation to fix the weights. I didn't use TensorFlow because it can't train on the chip.</p>
+<p><b>The hardware side.</b> Buttons use internal pull-up resistors and software debouncing. The screen talks over serial UART with its own command protocol. The speaker is driven by PWM through a transistor, because a GPIO pin can't power a speaker on its own. The phone page runs on a tiny web server on the ESP32.</p>
+
+<h2>5. Successes and Failures</h2>
+<p><b>What worked:</b> training on the chip in about 4 seconds, 100% training accuracy, and real knocks recognized while random ones get denied.</p>
+<p><b>What went wrong, and what I learned:</b></p>
+</div>
+
+<div class="bug"><b>Wrong chip.</b><p>I planned for an ESP32-S3. A tool called esptool told me it was an ESP32-C6. Different pins, different settings, and my toolchain didn't support it. <i>Lesson: check the exact part before writing any code.</i></p></div>
+<div class="bug"><b>Wrong screen.</b><p>My first driver assumed a basic I2C character LCD. Scans found nothing. It was actually a uLCD-144-G2 that speaks its own serial protocol. I rewrote the driver from the manual and it answered on the first try.</p></div>
+<div class="bug"><b>Training took 14 seconds.</b><p>The C6 has no floating-point hardware, so every decimal math step is done in software. I replaced the slow tanh function with a cheap approximation and used a faster random number generator. Training dropped to about 4 seconds with the same accuracy.</p></div>
+<div class="bug big"><b>Random taps unlocked the door.</b><p>This was the biggest lesson. The network was 99% sure that random junk was my secret knock. Softmax always splits 100% across the classes it knows. It has no "none of these" option. I added a second check: the knock has to have the same number of taps as a saved example and be close to it. After that, 8 out of 8 random knocks were denied.</p></div>
+
+<figure><img src="knock-ood.svg" alt="Before: neural net alone says SECRET 99 percent on random taps and unlocks. After: match check denies it."><figcaption>Confidence isn't the same as being right.</figcaption></figure>
+
+<div class="prose">
+<h2>6. ECE Skills Gained</h2>
 <ul>
-<li>The network trains on the chip in about a second. No laptop, no cloud.</li>
-<li>It recognizes the same knock whether I tap it fast or slow.</li>
-<li>The phone page pops up on its own as soon as the phone joins the Wi-Fi.</li>
+<li><b>Reading datasheets:</b> which pins are safe to use and which are reserved for USB or boot.</li>
+<li><b>Digital input:</b> pull-up resistors and debouncing noisy buttons.</li>
+<li><b>Serial UART:</b> baud rates, command bytes, and waiting for the screen to acknowledge.</li>
+<li><b>Driving a speaker:</b> PWM through an NPN transistor.</li>
+<li><b>Neural networks from scratch:</b> features, forward pass, softmax, backpropagation, data augmentation.</li>
+<li><b>Embedded limits:</b> no floating-point hardware, so I had to make the math cheaper.</li>
+<li><b>Debugging:</b> using self-tests and serial logs to tell hardware problems from software problems.</li>
 </ul>
 
-<h2>What Didn't, and the Fix</h2>
-<ul>
-<li><strong>Never got the motion sensor.</strong> Changed the input, kept the AI.</li>
-<li><strong>One press counted as two taps.</strong> Every rhythm came out wrong. A 15 ms debouncer fixed it.</li>
-<li><strong>The LCD lit up but showed nothing.</strong> The contrast screw on the back was turned all the way down.</li>
-<li><strong>The model mixed up knocks with the same number of taps.</strong> Adding small random noise to the training examples made it generalize better.</li>
-<li><strong>My phone said "no internet" and closed the page.</strong> Sending every web address back to the board made the page stay up.</li>
-</ul>
-
-<h2>ECE Skills Gained</h2>
-<p>Digital inputs and debouncing, the I2C bus, writing a hardware driver from a datasheet, generating sound with PWM, running Wi-Fi and a web server on a microcontroller, feature extraction, and training a neural network under tight memory limits.</p>
-
-<h2>Final Thoughts</h2>
-<p>This made me more interested in systems and architecture. AI on a chip isn't magic. It's matrix math that has to fit in memory and finish on time. Next I want to get the motion sensor and finish my original gesture idea, now that the whole training pipeline already works.</p>
+<h2>7. Final Thoughts</h2>
+<p>This was the most hands-on thing I've built. Almost every bug had a physical cause: the wrong chip, the wrong screen, missing hardware for decimal math. You can't fix those by staring at code. You have to measure.</p>
+<p>It made me more sure about my threads, <b>Systems &amp; Architecture</b> and <b>Distributed Systems &amp; Software Design</b>. The interesting part wasn't the AI. It was making the AI fit on a tiny chip and run fast.</p>
+<p><b>What's next:</b> get the motion sensor and finish my original gesture idea. The whole pipeline already works. Only the feature step changes. I'd also add a servo so the lock physically opens.</p>
+<p class="note" style="font-size:14px">Honest note: this is a learning demo, not a real security lock. The Wi-Fi is open and someone could overhear your knock.</p>
 </div>
 </main>
 <footer><span class="mono">// built by hand · hosted on GitHub Pages</span><br>© 2026 Akarsh Kudrimoti · Georgia Tech Computer Engineering · <a href="https://github.com/akarshkudrimoti">GitHub</a> · <a href="https://www.linkedin.com/in/akudrimoti">LinkedIn</a></footer>

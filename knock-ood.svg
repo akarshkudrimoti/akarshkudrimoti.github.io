@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" font-family="JetBrains Mono, DejaVu Sans Mono, Menlo, monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8fb39a"/></marker></defs>
+<rect width="960" height="330" rx="14" fill="#07110b"/>
+<text x="28" y="36" fill="#8fb39a" font-size="14">// THE BUG THAT TAUGHT ME THE MOST: random taps unlocked the door</text>
+
+<rect x="28" y="70" width="200" height="200" rx="10" fill="#0e1f15" stroke="#1d3a27" stroke-width="2"/>
+<text x="46" y="100" fill="#e6f5ea" font-size="16" font-weight="700">Random taps</text>
+<line x1="46" y1="160" x2="210" y2="160" stroke="#1d3a27" stroke-width="2"/>
+<g stroke="#e6f5ea" stroke-width="4" stroke-linecap="round"><line x1="52" y1="132" x2="52" y2="160"/><line x1="61" y1="132" x2="61" y2="160"/><line x1="98" y1="132" x2="98" y2="160"/><line x1="150" y1="132" x2="150" y2="160"/><line x1="158" y1="132" x2="158" y2="160"/><line x1="166" y1="132" x2="166" y2="160"/><line x1="204" y1="132" x2="204" y2="160"/></g>
+<text x="46" y="200" fill="#8fb39a" font-size="13">not any rhythm</text>
+<text x="46" y="218" fill="#8fb39a" font-size="13">it was trained on</text>
+
+<!-- before -->
+<rect x="290" y="70" width="300" height="110" rx="10" fill="#1a0f10" stroke="#ff6b6b" stroke-width="2"/>
+<text x="308" y="98" fill="#ff6b6b" font-size="14" font-weight="700">BEFORE: neural net only</text>
+<rect x="308" y="112" width="250" height="12" rx="3" fill="#ff6b6b"/>
+<text x="308" y="146" fill="#e6f5ea" font-size="13">"SECRET, 99% sure"</text>
+<text x="308" y="166" fill="#ff6b6b" font-size="13" font-weight="700">→ UNLOCKED  ✗</text>
+
+<!-- after -->
+<rect x="290" y="198" width="300" height="110" rx="10" fill="#0e1f15" stroke="#3ddc84" stroke-width="2"/>
+<text x="308" y="226" fill="#3ddc84" font-size="14" font-weight="700">AFTER: net + match check</text>
+<text x="308" y="252" fill="#e6f5ea" font-size="13">tap count or spacing doesn't</text>
+<text x="308" y="270" fill="#e6f5ea" font-size="13">match any saved example</text>
+<text x="308" y="294" fill="#3ddc84" font-size="13" font-weight="700">→ DENIED  ✓</text>
+
+<g stroke="#8fb39a" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M228 150 H260 V125 H284"/><path d="M260 150 V253 H284"/></g>
+
+<!-- why -->
+<rect x="640" y="70" width="292" height="238" rx="10" fill="#0e1f15" stroke="#1d3a27" stroke-width="2"/>
+<text x="658" y="98" fill="#e6f5ea" font-size="15" font-weight="700">Why it happened</text>
+<g fill="#cfe6d6" font-size="13">
+<text x="658" y="128">Softmax always splits 100%</text>
+<text x="658" y="148">across the classes it knows.</text>
+<text x="658" y="168">It has no "none of these"</text>
+<text x="658" y="188">option, so it is confidently</text>
+<text x="658" y="208">wrong on new input.</text>
+</g>
+<text x="658" y="244" fill="#3ddc84" font-size="14" font-weight="700">Result after the fix:</text>
+<text x="658" y="268" fill="#e6f5ea" font-size="13">8/8 random knocks denied</text>
+<text x="658" y="288" fill="#e6f5ea" font-size="13">4/4 real knocks still work</text>
+</svg>
