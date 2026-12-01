@@ -47,7 +47,7 @@
 <g fill="#a7f3c4"><circle cx="440" cy="112" r="6"/><circle cx="440" cy="136" r="6"/><circle cx="440" cy="160" r="6"/><circle cx="440" cy="184" r="6"/></g>
 <g fill="#e6f5ea"><circle cx="500" cy="122" r="6"/><circle cx="500" cy="146" r="6"/><circle cx="500" cy="170" r="6"/></g>
 <g fill="#3ddc84"><circle cx="560" cy="128" r="7"/><circle cx="560" cy="152" r="7"/><circle cx="560" cy="176" r="7"/></g>
-<g font-size="12.5" fill="#cfe6d6"><text x="426" y="218">17 → 12 → 3</text><text x="426" y="244" fill="#8fb39a">written from scratch</text><text x="426" y="262" fill="#8fb39a">in C++, on-chip</text></g>
+<g font-size="12.5" fill="#cfe6d6"><text x="426" y="218">17 → 12 → 3</text><text x="426" y="244" fill="#8fb39a">plain C++,</text><text x="426" y="262" fill="#8fb39a">no ML library</text></g>
 
 <!-- 4 softmax bars -->
 <g font-size="12" fill="#8fb39a"><text x="622" y="128">S</text><text x="622" y="150">F</text><text x="622" y="172">D</text></g>

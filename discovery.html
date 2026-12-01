@@ -27,7 +27,7 @@ table.ctl td:first-child{font-family:"JetBrains Mono",monospace;color:var(--g2);
 <main>
 <p class="kicker">ECE 1100 · Discovery Project Feature</p>
 <h1>Knock AI: A Neural Network That Learns Your Secret Knock</h1>
-<span class="tag">ESP32-C6</span><span class="tag">Neural net from scratch</span><span class="tag">UART</span><span class="tag">PWM audio</span><span class="tag">Wi-Fi</span><span class="tag">C++</span>
+<span class="tag">ESP32-C6</span><span class="tag">On-chip neural net</span><span class="tag">UART</span><span class="tag">PWM audio</span><span class="tag">Wi-Fi</span><span class="tag">C++</span>
 
 <div class="vid">
 <video controls playsinline preload="metadata" poster="knock-ai-poster.jpg"><source src="knock-ai-demo.mp4" type="video/mp4"></video>
@@ -67,7 +67,7 @@ table.ctl td:first-child{font-family:"JetBrains Mono",monospace;color:var(--g2);
 <div><b>Still no motion sensor</b><span>Nov 6 · Ordering one would cost a week I didn't have.</span></div>
 <div><b>Posted the plan on this site</b><span>Nov 10</span></div>
 <div><b>The pivot</b><span>Nov 18 · Keep the neural net, swap the sensor for button taps. Hand motion becomes knock rhythm.</span></div>
-<div><b>Wrote the neural net from scratch</b><span>Nov 21 · Feature extraction, forward pass, backpropagation in C++. Self-test on fake knocks: 100%.</span></div>
+<div><b>Built the neural net</b><span>Nov 21 · Feature extraction and a small network in plain C++. Self-test on fake knocks: 100%.</span></div>
 <div><b>Wrong chip</b><span>Nov 25 · The board was an ESP32-C6, not an S3. Spent Thanksgiving week rebuilding the toolchain.</span></div>
 <div><b>Screen and speed fixes</b><span>Nov 27–28 · Rewrote the display driver. Cut training from 14 s to about 4 s.</span></div>
 <div><b>Random taps unlocked it</b><span>Nov 29 · Added a match check. Now junk knocks get denied.</span></div>
@@ -107,7 +107,7 @@ table.ctl td:first-child{font-family:"JetBrains Mono",monospace;color:var(--g2);
 <figure><img src="knock-pipeline.svg" alt="Pipeline: capture taps, turn into 17 features, neural net 17 to 12 to 3, softmax confidence at least 70 percent, match check, then verdict"><figcaption>Every knock goes through five steps, all on the chip.</figcaption></figure>
 <div class="prose">
 <p><b>Rhythm to numbers.</b> A neural network needs the same size input every time. Every knock has a different number of taps and a different speed. So I stretch each knock to the same length and turn it into 16 bars that show where the taps land, plus the tap count. Fast or slow, the same knock looks the same.</p>
-<p><b>The network.</b> 17 inputs, 12 hidden neurons, 3 outputs. I wrote the math myself: the forward pass, the error, and backpropagation to fix the weights. I didn't use TensorFlow because it can't train on the chip.</p>
+<p><b>The network.</b> 17 inputs, 12 hidden neurons, 3 outputs. It uses the standard textbook recipe: a forward pass, softmax, and backpropagation to fix the weights. It's implemented in plain C++ instead of an ML library, because TensorFlow Lite Micro can only run models trained somewhere else. It can't train on the chip.</p>
 <p><b>The hardware side.</b> Buttons use internal pull-up resistors and software debouncing. The screen talks over serial UART with its own command protocol. The speaker is driven by PWM through a transistor, because a GPIO pin can't power a speaker on its own. The phone page runs on a tiny web server on the ESP32.</p>
 
 <h2>5. Successes and Failures</h2>
@@ -129,9 +129,21 @@ table.ctl td:first-child{font-family:"JetBrains Mono",monospace;color:var(--g2);
 <li><b>Digital input:</b> pull-up resistors and debouncing noisy buttons.</li>
 <li><b>Serial UART:</b> baud rates, command bytes, and waiting for the screen to acknowledge.</li>
 <li><b>Driving a speaker:</b> PWM through an NPN transistor.</li>
-<li><b>Neural networks from scratch:</b> features, forward pass, softmax, backpropagation, data augmentation.</li>
+<li><b>Neural networks:</b> features, forward pass, softmax, backpropagation, data augmentation.</li>
 <li><b>Embedded limits:</b> no floating-point hardware, so I had to make the math cheaper.</li>
 <li><b>Debugging:</b> using self-tests and serial logs to tell hardware problems from software problems.</li>
+</ul>
+
+<h2>Tools and Credits</h2>
+<p>I didn't build this alone. Here's what I used:</p>
+<ul>
+<li><b>ESP32 Arduino core 4.0</b> (open source, Espressif): Wi-Fi, web server, DNS, flash storage, PWM.</li>
+<li><b>PlatformIO + pioarduino</b> (open source): build and upload tools.</li>
+<li><b>Bounce2</b> (open source, Thomas Fredericks): button debouncing.</li>
+<li><b>esptool</b> (open source, Espressif): identified the chip.</li>
+<li><b>4D Systems Goldelox command manual</b> and the uLCD_4DGL library from my ECE 2035 kit: the screen's command codes.</li>
+<li><b>The neural net math</b> is the standard approach from ML textbooks and courses: a multilayer perceptron, softmax, backpropagation, Xavier initialization, and a well-known rational approximation of tanh.</li>
+<li><b>Claude</b> (an AI coding assistant): helped me write and debug the firmware and this page.</li>
 </ul>
 
 <h2>7. Final Thoughts</h2>
