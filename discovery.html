@@ -108,6 +108,15 @@ table.ctl td:first-child{font-family:"JetBrains Mono",monospace;color:var(--g2);
 <div class="prose">
 <p><b>Rhythm to numbers.</b> A neural network needs the same size input every time. Every knock has a different number of taps and a different speed. So I stretch each knock to the same length and turn it into 16 bars that show where the taps land, plus the tap count. Fast or slow, the same knock looks the same.</p>
 <p><b>The network.</b> 17 inputs, 12 hidden neurons, 3 outputs. It uses the standard textbook recipe: a forward pass, softmax, and backpropagation to fix the weights. It's implemented in plain C++ instead of an ML library, because TensorFlow Lite Micro can only run models trained somewhere else. It can't train on the chip. Open-source frameworks like Fraunhofer's AIfES do support on-chip training, and mine follows the same approach, kept in plain C++ so it stays small and has no extra dependencies.</p>
+<p><b>What kind of network it is.</b> It's a multilayer perceptron (MLP), the basic kind of neural network where every neuron in one layer connects to every neuron in the next.</p>
+<ul>
+<li><b>Shape:</b> 17 inputs → 12 hidden neurons → 3 outputs, so one hidden layer.</li>
+<li><b>Hidden layer:</b> uses tanh, approximated as x(27 + x²)/(27 + 9x²) because the chip has no floating-point hardware.</li>
+<li><b>Output layer:</b> softmax, which turns the 3 outputs into confidences that add up to 100%.</li>
+<li><b>Training:</b> backpropagation with stochastic gradient descent and cross-entropy loss, 400 epochs at a learning rate of 0.05, with Xavier initialization.</li>
+<li><b>Data augmentation:</b> about ±0.03 of random noise added to the inputs during training.</li>
+<li><b>Task:</b> supervised classification into 3 classes: SECRET, FRIEND and DELIVERY.</li>
+</ul>
 <p><b>The hardware side.</b> Buttons use internal pull-up resistors and software debouncing. The screen talks over serial UART with its own command protocol. The speaker is driven by PWM through a transistor, because a GPIO pin can't power a speaker on its own. The phone page runs on a tiny web server on the ESP32.</p>
 
 <h2>5. Successes and Failures</h2>
